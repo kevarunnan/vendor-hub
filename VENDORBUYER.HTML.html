@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendorHub — Premium Local Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <nav class="bg-white shadow-sm border-b sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <h1 class="text-2xl font-black text-indigo-600 tracking-tight">Vendor<span class="text-emerald-500">Hub</span></h1>
+                <div class="hidden md:flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600">
+                    <i class="fa-solid fa-map-pin text-rose-500"></i>
+                    <span>Coimbatore, TN</span>
+                </div>
+            </div>
+
+            <div class="flex-1 max-w-md mx-6 relative hidden sm:block">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="globalSearch" placeholder="Search product names, categories..." 
+                       class="w-full pl-11 pr-4 py-2.5 bg-gray-50 border rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all text-sm">
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="openWishlistModal()" class="p-2 text-gray-600 hover:text-indigo-600 relative">
+                    <i class="fa-regular fa-heart text-xl"></i>
+                    <span id="wishlistBadge" class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold hidden">0</span>
+                </button>
+                <button onclick="toggleCartDrawer()" class="p-2 text-gray-600 hover:text-indigo-600 relative">
+                    <i class="fa-solid fa-basket-shopping text-xl"></i>
+                    <span id="cartBadge" class="absolute -top-1 -right-1 bg-emerald-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold hidden">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <aside class="bg-white p-6 rounded-2xl border shadow-sm h-fit space-y-6">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-extrabold text-gray-900 text-base">Smart Filters</h3>
+                <button onclick="resetAllFilters()" class="text-xs text-indigo-600 font-bold hover:underline">Clear All</button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Category Selection</label>
+                <select id="filterCategory" class="w-full bg-gray-50 border p-2.5 rounded-xl text-sm outline-none focus:border-indigo-500">
+                    <option value="all">All Categories</option>
+                    <option value="fashion">Fashion & Apparel</option>
+                    <option value="electronics">Electronics & Tech</option>
+                    <option value="groceries">Groceries & Essentials</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Maximum Budget</label>
+                <input type="range" id="filterPrice" min="5" max="600" value="600" class="w-full accent-indigo-600">
+                <div class="flex justify-between text-xs font-bold text-gray-500 mt-1">
+                    <span>$5</span><span id="priceLabel" class="text-indigo-600 font-black">$600</span><span>$600</span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Vendor Proximity Radius</label>
+                <input type="range" id="filterDistance" min="1" max="30" value="30" class="w-full accent-indigo-600">
+                <div class="flex justify-between text-xs font-bold text-gray-500 mt-1">
+                    <span>1 km</span><span id="distanceLabel" class="text-indigo-600 font-black">30 km</span><span>30 km</span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Minimum Rating</label>
+                <select id="filterRating" class="w-full bg-gray-50 border p-2.5 rounded-xl text-sm outline-none">
+                    <option value="0">Any Rating</option>
+                    <option value="4">4.0 ★ & Above</option>
+                    <option value="4.5">4.5 ★ & Above</option>
+                </select>
+            </div>
+        </aside>
+
+        <section class="lg:col-span-3 space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-black text-gray-900 tracking-tight">Verified Local Market Listings</h2>
+                <span id="counterMetrics" class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">0 Assets Available</span>
+            </div>
+            <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+        </section>
+    </main>
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-gray-200">
+        <h3 class="text-xl font-black text-gray-900 mb-6 flex items-center gap-2"><i class="fa-solid fa-satellite-dish text-indigo-500 animate-pulse"></i> Real-Time Pipeline Tracker Logs</h3>
+        <div id="orderTrackingModule" class="space-y-4"></div>
+    </section>
+
+    <div id="detailsModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-2xl w-full rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto space-y-6">
+            <button onclick="closeDetailsModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-circle-xmark"></i></button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="h-60 bg-gray-100 rounded-xl overflow-hidden">
+                    <img id="modalImage" class="w-full h-full object-cover">
+                </div>
+                <div class="space-y-3">
+                    <span id="modalCategory" class="text-[10px] font-black text-indigo-600 tracking-widest uppercase bg-indigo-50 px-2.5 py-1 rounded-full">CATEGORY</span>
+                    <h4 id="modalName" class="text-xl font-black text-gray-900">Product Title</h4>
+                    <div class="flex items-center gap-2">
+                        <span id="modalRating" class="text-sm font-bold text-amber-500">4.5 ★</span>
+                    </div>
+                    <p id="modalPrice" class="text-2xl font-black text-slate-900">$0.00</p>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-dashed text-xs text-slate-600 space-y-1">
+                        <p id="modalSellerInfo">Vendor Identity Info</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <h5 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Product Overview Description</h5>
+                <p id="modalDesc" class="text-sm text-gray-600 leading-relaxed"></p>
+            </div>
+            <div class="border-t pt-4 space-y-3">
+                <h5 class="text-xs font-bold text-gray-900 uppercase tracking-widest"><i class="fa-regular fa-comments text-indigo-500"></i> Customer Reviews Feedback Log</h5>
+                <div id="modalReviewsContainer" class="space-y-2 max-h-40 overflow-y-auto pr-2 divide-y"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="wishlistModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-extrabold text-base text-gray-900 flex items-center gap-2"><i class="fa-solid fa-heart text-rose-500"></i> Saved Wishlist Assets</h4>
+                <button onclick="closeWishlistModal()"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="wishlistContainer" class="space-y-3 max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="cartDrawer" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div id="cartContent" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col translate-x-full transition-transform duration-300">
+            <div class="p-6 border-b flex items-center justify-between bg-gray-50">
+                <h3 class="font-black text-gray-900 text-lg flex items-center gap-2"><i class="fa-solid fa-basket-shopping text-emerald-500"></i> Shopping Basket</h3>
+                <button onclick="toggleCartDrawer()"><i class="fa-solid fa-xmark text-xl text-gray-400 hover:text-gray-600"></i></button>
+            </div>
+            <div id="cartItemsList" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+            <div class="p-6 bg-gray-50 border-t space-y-4 shadow-inner">
+                <div class="flex justify-between font-black text-lg text-slate-900">
+                    <span>Subtotal Amount:</span>
+                    <span id="cartSumPrice">$0.00</span>
+                </div>
+                <button onclick="openCheckoutModal(false)" class="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-xl text-sm shadow-xl hover:bg-indigo-700 transition">Proceed to Checkout Gateway</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-6 shadow-2xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h4 class="font-black text-slate-900 text-lg flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-indigo-600"></i> Gateway Checkout Processing</h4>
+                <button onclick="closeCheckoutModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div id="checkoutStepAddress" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Enter Your Shipping Location Delivery Address</label>
+                    <textarea id="checkoutAddress" required rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:outline-none focus:border-indigo-500" placeholder="Flat No/Street Name, Landmark District Area..."></textarea>
+                </div>
+                <button type="button" onclick="validateAndMoveToPaymentStep()" class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl text-sm hover:bg-indigo-700 transition">Next: Choose Payment Method</button>
+            </div>
+
+            <div id="checkoutStepPayment" class="space-y-4 hidden border-t pt-4">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">Select Settlement Option Protocol</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="togglePaymentModeSelection('COD')" id="btnPayModeCOD" class="border-2 border-indigo-600 bg-indigo-50/50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-money-bill-wave text-xl text-emerald-600"></i>
+                        <span class="text-xs font-bold text-slate-800">Cash On Delivery</span>
+                    </button>
+                    <button type="button" onclick="togglePaymentModeSelection('ONLINE')" id="btnPayModeOnline" class="border-2 border-transparent bg-slate-50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-qrcode text-xl text-indigo-600"></i>
+                        <span class="text-xs font-bold text-slate-800">Online Pay (QR Code)</span>
+                    </button>
+                </div>
+
+                <div id="qrCodeContainerBox" class="hidden flex flex-col items-center justify-center bg-slate-50 p-4 border rounded-2xl space-y-2 animate-fadeIn">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Scan Global Sandbox UPI QR Asset Node</p>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=vendorhub@sandbox" class="w-36 h-36 border p-2 bg-white rounded-lg shadow-sm">
+                    <p class="text-[11px] text-indigo-600 font-bold text-center">Scan & complete your payment visualization transfer</p>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="executeFinalPayloadOrder()" class="flex-1 bg-emerald-600 text-white font-black py-3 rounded-xl text-xs hover:bg-emerald-700 transition">Complete Transaction Settlement</button>
+                    <button type="button" onclick="closeCheckoutModal()" class="bg-slate-100 text-slate-600 font-medium px-4 rounded-xl text-xs">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reviewModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <h4 class="font-black text-slate-900 text-lg"><i class="fa-regular fa-star-half-stroke text-amber-500"></i> Submit Delivery Experience Feedback</h4>
+            <form id="reviewForm" onsubmit="commitFeedbackDatabase(event)" class="space-y-4">
+                <input type="hidden" id="reviewTargetOrderId">
+                <input type="hidden" id="reviewTargetProductId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Star Score Allocation</label>
+                    <select id="reviewRatingScore" class="w-full bg-slate-50 border p-2.5 rounded-xl text-sm font-bold">
+                        <option value="5">5 Stars — Excellent Service Quality</option>
+                        <option value="4">4 Stars — Good Performance</option>
+                        <option value="3">3 Stars — Moderate Quality</option>
+                        <option value="2">2 Stars — Substandard Asset Build</option>
+                        <option value="1">1 Star — Unacceptable Logistics Execution</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Detailed Commentary</label>
+                    <textarea id="reviewCommentary" required rows="2" class="w-full border p-2.5 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="Enter service evaluation content details..."></textarea>
+                </div>
+                <button type="submit" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl transition text-sm">Save Feedback Log to Cloud Firestore</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdhswGaLMzR40lMV0_ftSukXpn3ECoeZQ",
+            authDomain: "vendor-hub-5e9c1.firebaseapp.com",
+            projectId: "vendor-hub-5e9c1",
+            storageBucket: "vendor-hub-5e9c1.firebasestorage.app",
+            messagingSenderId: "889165250076",
+            appId: "1:889165250076:web:e5d2ddee3132ba2bb269d9",
+            measurementId: "G-RXER2YBYQH"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Permanent Memory Integration with Browser LocalStorage Core Registry Fields
+        let wishlistArray = JSON.parse(localStorage.getItem('vh_wishlist')) || [];
+        let shoppingCartArray = JSON.parse(localStorage.getItem('vh_cart')) || [];
+
+        let productsList = [];
+        let globalOrdersLedger = [];
+        let activeCheckoutContextItems = [];
+        let selectedPaymentMode = "COD";
+
+        // Structured Array Directory (10 Premium Curated Base Products Array)
+        const productsDirectory10Seed = [
+            { id: "p1", name: "Classic Leather Men's Wallet", category: "fashion", price: 35, rating: 4.6, distance: 2.3, desc: "Handcrafted pure dynamic layer vintage hide minimalist slim wallet layout module with card organizational partitions.", image: "https://images.unsplash.com/photo-1627123424538-cd7445a21e67?w=500&auto=format&fit=crop", vendorName: "Kongu Leather Works", vendorId: "v101" },
+            { id: "p2", name: "Premium Noise Cancelling Headphones", category: "electronics", price: 189, rating: 4.8, distance: 4.1, desc: "Advanced hybrid adaptive sound engineering active cancellation drivers configuration headset with 40H continuous playback matrix.", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop", vendorName: "Matrix Electro Hub", vendorId: "v102" },
+            { id: "p3", name: "Raw Unpasteurized Forest Honey", category: "groceries", price: 15, rating: 4.7, distance: 1.5, desc: "100% natural organic extraction wild flower golden hive liquid thick processing preserve syrup.", image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&auto=format&fit=crop", vendorName: "Greenwood Organic Stores", vendorId: "v103" },
+            { id: "p4", name: "Waterproof Sports Smartwatch", category: "electronics", price: 125, rating: 4.5, distance: 6.2, desc: "AMOLED glass configuration layout wrist computer featuring integrated blood pressure biometric metric tracking systems.", image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=500&auto=format&fit=crop", vendorName: "Coimbatore Tech Line", vendorId: "v104" },
+            { id: "p5", name: "Ergonomic Mesh Running Shoes", category: "fashion", price: 95, rating: 4.4, distance: 8.5, desc: "High response carbon plate core structures lightweight airflow weaving sports track athletic shoes.", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop", vendorName: "Apex Footwear Store", vendorId: "v105" },
+            { id: "p6", name: "Gourmet Dark Roast Coffee Beans", category: "groceries", price: 24, rating: 4.9, distance: 3.8, desc: "Artisanal hand-selected single estate Arabica plantation whole organic deep roasted coffee blends grid pack.", image: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=500&auto=format&fit=crop", vendorName: "Nilgiri Leaf Distributors", vendorId: "v106" },
+            { id: "p7", name: "Mechanical Gaming Keyboard RGB", category: "electronics", price: 79, rating: 4.6, distance: 5.0, desc: "Hot-swappable tactile linear switches structure responsive backlighting dynamic peripheral hardware keys console.", image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&auto=format&fit=crop", vendorName: "Matrix Electro Hub", vendorId: "v102" },
+            { id: "p8", name: "Waterproof Canvas Travel Backpack", category: "fashion", price: 58, rating: 4.3, distance: 2.9, desc: "High capacity multi pocket tactical structure security configuration flight luggage backpack casing element.", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&auto=format&fit=crop", vendorName: "Kongu Leather Works", vendorId: "v101" },
+            { id: "p9", name: "Cold Pressed Pure Coconut Oil", category: "groceries", price: 12, rating: 4.5, distance: 1.1, desc: "Traditional slow extraction stone-pressed culinary grade virgin fresh farm coconut liquid fat bottle.", image: "https://images.unsplash.com/photo-1622484211148-7163014aa0c1?w=500&auto=format&fit=crop", vendorName: "Greenwood Organic Stores", vendorId: "v103" },
+            { id: "p10", name: "Ultra HD Wide Angle Studio Webcam", category: "electronics", price: 68, rating: 4.2, distance: 11.4, desc: "Dual integrated digital ambient processing noise cancellation microphone lenses system video feed hardware.", image: "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?w=500&auto=format&fit=crop", vendorName: "Coimbatore Tech Line", vendorId: "v104" }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Setup Live Firestore Snapshots Stream Network Loops
+            onSnapshot(collection(db, "products"), (snapshot) => {
+                productsList = [];
+                snapshot.forEach(doc => productsList.push({ id: doc.id, ...doc.data() }));
+                
+                if(productsList.length === 0) {
+                    productsList = productsDirectory10Seed;
+                }
+                evaluateFilteringCatalog();
+            });
+
+            onSnapshot(collection(db, "orders"), (snapshot) => {
+                globalOrdersLedger = [];
+                snapshot.forEach(doc => globalOrdersLedger.push({ id: doc.id, ...doc.data() }));
+                renderTrackingModuleUI();
+            });
+
+            // UI Real-time Initialization Layout Updates
+            evaluateCartStateMetrics();
+            updateWishlistBadgesAndUI();
+
+            // Attaching Input Event Handlers
+            document.getElementById('globalSearch').addEventListener('input', evaluateFilteringCatalog);
+            document.getElementById('filterCategory').addEventListener('change', evaluateFilteringCatalog);
+            document.getElementById('filterRating').addEventListener('change', evaluateFilteringCatalog);
+            
+            document.getElementById('filterPrice').addEventListener('input', (e) => {
+                document.getElementById('priceLabel').innerText = `$${e.target.value}`;
+                evaluateFilteringCatalog();
+            });
+            document.getElementById('filterDistance').addEventListener('input', (e) => {
+                document.getElementById('distanceLabel').innerText = `${e.target.value} km`;
+                evaluateFilteringCatalog();
+            });
+        });
+
+        function evaluateFilteringCatalog() {
+            const queryToken = document.getElementById('globalSearch').value.toLowerCase().trim();
+            const selectedCat = document.getElementById('filterCategory').value;
+            const maxPriceVal = parseFloat(document.getElementById('filterPrice').value);
+            const maxDistanceVal = parseFloat(document.getElementById('filterDistance').value);
+            const minRatingVal = parseFloat(document.getElementById('filterRating').value);
+
+            const filteredSet = productsList.filter(item => {
+                const searchMatch = !queryToken || item.name.toLowerCase().includes(queryToken) || item.desc.toLowerCase().includes(queryToken);
+                const categoryMatch = selectedCat === "all" || item.category === selectedCat;
+                const priceMatch = item.price <= maxPriceVal;
+                const distanceMatch = (item.distance || 5) <= maxDistanceVal;
+                const ratingMatch = (item.rating || 4.5) >= minRatingVal;
+
+                return searchMatch && categoryMatch && priceMatch && distanceMatch && ratingMatch;
+            });
+
+            document.getElementById('counterMetrics').innerText = `${filteredSet.length} Assets Found`;
+            renderGridCatalogInterface(filteredSet);
+        }
+
+        function renderGridCatalogInterface(dataset) {
+            const container = document.getElementById('catalogGrid');
+            if(dataset.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-16 text-center text-gray-400 font-bold text-sm">No items matching criteria.</div>`;
+                return;
+            }
+
+            container.innerHTML = dataset.map(item => `
+                <div class="bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between p-4 relative group">
+                    <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[11px] font-black px-2.5 py-1 rounded-full text-indigo-600 border z-10"><i class="fa-solid fa-map-pin"></i> ${item.distance || 4} km</span>
+                    <button id="wish-${item.id}" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 shadow border flex items-center justify-center text-slate-400 hover:text-rose-500 z-10 transition"><i class="fa-solid fa-heart"></i></button>
+                    <div class="h-40 rounded-xl overflow-hidden bg-gray-50 mb-3 cursor-pointer" id="imgClick-${item.id}">
+                        <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    </div>
+                    <div class="space-y-1 flex-1 mb-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[9px] font-black text-indigo-600 uppercase tracking-widest">${item.category}</span>
+                            <span class="text-xs font-black text-amber-500"><i class="fa-solid fa-star"></i> ${item.rating || 4.5}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-sm line-clamp-1">${item.name}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-2">${item.desc}</p>
+                    </div>
+                    <div class="text-lg font-black text-slate-900 mb-2">$${item.price}</div>
+                    
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                        <button id="addCart-${item.id}" class="bg-slate-100 text-slate-800 text-xs font-bold py-2 rounded-xl hover:bg-slate-200 transition">Add To Cart</button>
+                        <button id="buyNow-${item.id}" class="bg-indigo-600 text-white text-xs font-black py-2 rounded-xl hover:bg-slate-900 transition shadow-sm">Buy Now</button>
+                    </div>
+                </div>
+            `).join('');
+
+            dataset.forEach(item => {
+                document.getElementById(`imgClick-${item.id}`).addEventListener('click', () => triggerOpenDetailsView(item.id));
+                document.getElementById(`wish-${item.id}`).addEventListener('click', () => toggleWishlistAsset(item.id));
+                document.getElementById(`addCart-${item.id}`).addEventListener('click', () => pushProductIntoCart(item.id));
+                document.getElementById(`buyNow-${item.id}`).addEventListener('click', () => executeBuyNowInstantFlow(item.id));
+            });
+        }
+
+        // BUY NOW LOGIC CONSOLE PROMPT DIALOG 
+        function executeBuyNowInstantFlow(id) {
+            const product = productsList.find(p => p.id === id);
+            if(!product) return;
+
+            const quantityInput = prompt(`How many units of "${product.name}" do you want to buy?`, "1");
+            if(quantityInput === null) return; 
+            const parsedQty = parseInt(quantityInput);
+            if(isNaN(parsedQty) || parsedQty <= 0) {
+                alert("Please enter a valid numeric quantity value greater than 0.");
+                return;
+            }
+
+            activeCheckoutContextItems = [{
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                qty: parsedQty,
+                vendorId: product.vendorId || 'v1'
+            }];
+
+            openCheckoutModal(true); 
+        }
+
+        async function triggerOpenDetailsView(id) {
+            const product = productsList.find(p => p.id === id);
+            if(!product) return;
+
+            document.getElementById('modalImage').src = product.image;
+            document.getElementById('modalCategory').innerText = product.category;
+            document.getElementById('modalName').innerText = product.name;
+            document.getElementById('modalRating').innerText = `${product.rating || 4.5} ★`;
+            document.getElementById('modalPrice').innerText = `$${product.price}`;
+            document.getElementById('modalDesc').innerText = product.desc;
+            document.getElementById('modalSellerInfo').innerHTML = `Store Name: <b>${product.vendorName || 'Independent Merchant'}</b><br>Proximity Area Location: Approx ${product.distance || 3} KM away`;
+
+            const reviewsTarget = document.getElementById('modalReviewsContainer');
+            reviewsTarget.innerHTML = `<p class="text-xs text-gray-400 py-2">Polling live feedback streams...</p>`;
+            
+            try {
+                const qReviews = query(collection(db, "reviews"), where("productId", "==", id));
+                const snapReviews = await getDocs(qReviews);
+                let reviewsHtml = [];
+                snapReviews.forEach(docReview => {
+                    const rData = docReview.data();
+                    reviewsHtml.push(`
+                        <div class="py-2 text-xs">
+                            <div class="flex justify-between font-bold text-slate-700"><span>Verified Buyer</span><span class="text-amber-500">${rData.rating} ★</span></div>
+                            <p class="text-slate-500 mt-0.5 italic">"${rData.comment}"</p>
+                        </div>
+                    `);
+                });
+                reviewsTarget.innerHTML = reviewsHtml.length > 0 ? reviewsHtml.join('') : `<p class="text-xs text-gray-400 py-2">No reviews logged for this asset yet.</p>`;
+            } catch(e) {
+                reviewsTarget.innerHTML = `<p class="text-xs text-gray-400 py-2">No evaluation logged.</p>`;
+            }
+
+            document.getElementById('detailsModal').classList.remove('hidden');
+        }
+
+        window.closeDetailsModal = function() { document.getElementById('detailsModal').classList.add('hidden'); }
+
+        // PERMANENT WISHLIST MANAGEMENT (WITH BROWSER LOCAL STORAGE & REMOVE FUNCTION)
+        window.toggleWishlistAsset = function(id) {
+            const asset = productsList.find(p => p.id === id);
+            if(!asset) return;
+            const index = wishlistArray.findIndex(w => w.id === id);
+            
+            if(index > -1) { 
+                wishlistArray.splice(index, 1); 
+                alert("Item removed from Wishlist permanently!");
+            } else { 
+                wishlistArray.push(asset); 
+                alert("Item saved to Wishlist permanently!");
+            }
+            
+            localStorage.setItem('vh_wishlist', JSON.stringify(wishlistArray));
+            updateWishlistBadgesAndUI();
+        }
+
+        function updateWishlistBadgesAndUI() {
+            document.getElementById('wishlistBadge').innerText = wishlistArray.length;
+            document.getElementById('wishlistBadge').classList.toggle('hidden', wishlistArray.length === 0);
+            renderWishlistOverlayUI();
+        }
+
+        function renderWishlistOverlayUI() {
+            const box = document.getElementById('wishlistContainer');
+            if(wishlistArray.length === 0) { box.innerHTML = `<p class="text-xs text-gray-400 py-4 text-center">Wishlist manifest field entry is empty.</p>`; return; }
+            box.innerHTML = wishlistArray.map(item => `
+                <div class="flex items-center justify-between border-b pb-2 text-xs bg-slate-50 p-2.5 rounded-xl mb-2">
+                    <span class="font-bold truncate max-w-[200px] text-slate-800">${item.name}</span>
+                    <button onclick="toggleWishlistAsset('${item.id}')" class="text-rose-500 hover:text-rose-700 font-extrabold flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.openWishlistModal = function() { document.getElementById('wishlistModal').classList.remove('hidden'); }
+        window.closeWishlistModal = function() { document.getElementById('wishlistModal').classList.add('hidden'); }
+
+        // PERMANENT CART BASKET MANAGEMENT (WITH LOCALSTORAGE AND REMOVE BUTTON ACTION CONTROL)
+        window.pushProductIntoCart = function(id) {
+            const product = productsList.find(p => p.id === id);
+            if(!product) return;
+            const match = shoppingCartArray.find(c => c.id === id);
+            
+            if(match) { match.qty++; } else { shoppingCartArray.push({ ...product, qty: 1 }); }
+            
+            localStorage.setItem('vh_cart', JSON.stringify(shoppingCartArray));
+            evaluateCartStateMetrics();
+            alert("Item added to Shopping Cart permanently!");
+        }
+
+        window.removeProductFromCart = function(id) {
+            const index = shoppingCartArray.findIndex(c => c.id === id);
+            if(index > -1) {
+                shoppingCartArray.splice(index, 1);
+                localStorage.setItem('vh_cart', JSON.stringify(shoppingCartArray));
+                evaluateCartStateMetrics();
+                alert("Item removed from Cart basket successfully!");
+            }
+        }
+
+        function evaluateCartStateMetrics() {
+            const totalQuantityCount = shoppingCartArray.reduce((sum, i) => sum + i.qty, 0);
+            const totalBillCalculation = shoppingCartArray.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+            document.getElementById('cartBadge').innerText = totalQuantityCount;
+            document.getElementById('cartBadge').classList.toggle('hidden', totalQuantityCount === 0);
+            document.getElementById('cartSumPrice').innerText = `$${totalBillCalculation.toFixed(2)}`;
+
+            const target = document.getElementById('cartItemsList');
+            if(shoppingCartArray.length === 0) {
+                target.innerHTML = `<div class="py-12 text-center text-gray-400 text-xs font-semibold">Your shopping basket is completely empty.</div>`;
+                return;
+            }
+
+            target.innerHTML = shoppingCartArray.map(item => `
+                <div class="flex items-center gap-4 border-b pb-3 text-xs bg-white p-2.5 rounded-xl border shadow-sm mb-2">
+                    <img src="${item.image}" class="w-11 h-11 object-cover rounded-lg bg-gray-100 border">
+                    <div class="flex-1 min-w-0">
+                        <h5 class="font-bold text-slate-900 truncate">${item.name}</h5>
+                        <p class="text-indigo-600 font-extrabold mt-0.5">$${item.price} <span class="text-slate-400 font-medium">x ${item.qty}</span></p>
+                    </div>
+                    <button onclick="removeProductFromCart('${item.id}')" class="text-slate-300 hover:text-rose-600 text-sm p-1 transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.toggleCartDrawer = function() {
+            const drawer = document.getElementById('cartDrawer');
+            const sheet = document.getElementById('cartContent');
+            drawer.classList.toggle('opacity-0');
+            drawer.classList.toggle('pointer-events-none');
+            sheet.classList.toggle('translate-x-full');
+        }
+
+        window.openCheckoutModal = function(isBuyNowInstantFlow = false) {
+            if(!isBuyNowInstantFlow) {
+                if(shoppingCartArray.length === 0) return alert('Shopping basket empty.');
+                activeCheckoutContextItems = shoppingCartArray.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, vendorId: i.vendorId || 'v1' }));
+            }
+            
+            document.getElementById('checkoutStepAddress').classList.remove('hidden');
+            document.getElementById('checkoutStepPayment').classList.add('hidden');
+            document.getElementById('qrCodeContainerBox').classList.add('hidden');
+            document.getElementById('checkoutAddress').value = "";
+            
+            selectedPaymentMode = "COD";
+            updatePaymentUIVisuals();
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        window.closeCheckoutModal = function() { document.getElementById('checkoutModal').classList.add('hidden'); }
+
+        window.validateAndMoveToPaymentStep = function() {
+            const addressString = document.getElementById('checkoutAddress').value.trim();
+            if(!addressString || addressString.length < 5) {
+                alert("Please input a valid full delivery destination address.");
+                return;
+            }
+            document.getElementById('checkoutStepAddress').classList.add('hidden');
+            document.getElementById('checkoutStepPayment').classList.remove('hidden');
+        }
+
+        window.togglePaymentModeSelection = function(mode) {
+            selectedPaymentMode = mode;
+            updatePaymentUIVisuals();
+        }
+
+        function updatePaymentUIVisuals() {
+            const btnCOD = document.getElementById('btnPayModeCOD');
+            const btnOnline = document.getElementById('btnPayModeOnline');
+            const qrBox = document.getElementById('qrCodeContainerBox');
+
+            if(selectedPaymentMode === "COD") {
+                btnCOD.className = "border-2 border-indigo-600 bg-indigo-50/50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition";
+                btnOnline.className = "border-2 border-transparent bg-slate-50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition";
+                qrBox.classList.add('hidden'); 
+            } else {
+                btnCOD.className = "border-2 border-transparent bg-slate-50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition";
+                btnOnline.className = "border-2 border-indigo-600 bg-indigo-50/50 p-3 rounded-xl flex flex-col items-center justify-center gap-1 transition";
+                qrBox.classList.remove('hidden'); 
+            }
+        }
+
+        window.executeFinalPayloadOrder = async function() {
+            const addressValue = document.getElementById('checkoutAddress').value.trim();
+            const cumulativeGrossTotal = activeCheckoutContextItems.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+            const fullyCompiledOrderPayload = {
+                orderId: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+                date: new Date().toLocaleDateString(),
+                address: addressValue,
+                total: cumulativeGrossTotal,
+                paymentMethod: selectedPaymentMode,
+                status: "Placed", 
+                items: activeCheckoutContextItems
+            };
+
+            try {
+                await addDoc(collection(db, "orders"), fullyCompiledOrderPayload);
+                
+                if(shoppingCartArray.length > 0 && activeCheckoutContextItems[0]?.id === shoppingCartArray[0]?.id) {
+                    shoppingCartArray = [];
+                    localStorage.removeItem('vh_cart');
+                    evaluateCartStateMetrics();
+                }
+                
+                closeCheckoutModal();
+                const drawer = document.getElementById('cartDrawer');
+                if(!drawer.classList.contains('opacity-0')) toggleCartDrawer();
+
+                alert(`Order Logged Successfully via [${selectedPaymentMode}]! Synced with Firestore Cloud.`);
+            } catch (err) {
+                alert('Cloud storage sync fault trace: ' + err.message);
+            }
+        }
+
+        function renderTrackingModuleUI() {
+            const target = document.getElementById('orderTrackingModule');
+            if(globalOrdersLedger.length === 0) {
+                target.innerHTML = `<div class="p-6 border text-center rounded-2xl text-slate-400 bg-white text-xs font-semibold">No active tracking history logs found.</div>`;
+                return;
+            }
+
+            target.innerHTML = globalOrdersLedger.map(order => {
+                const stepsArr = ["Placed", "Confirmed", "Shipped", "Delivered"];
+                const currentIndex = stepsArr.indexOf(order.status);
+
+                return `
+                    <div class="bg-white border rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap justify-between items-center border-b pb-3 gap-2">
+                            <div>
+                                <span class="text-[10px] font-black text-slate-400 tracking-wider block">TRACKING ID REFERENCE</span>
+                                <h4 class="font-black text-slate-900 text-sm">${order.orderId} (Method: ${order.paymentMethod || 'COD'})</h4>
+                                <span class="text-[11px] text-slate-400 font-medium">Timestamp: ${order.date || 'Today'}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-black text-indigo-600 block">$${order.total}</span>
+                                <span class="text-xs bg-indigo-50 font-extrabold text-indigo-600 px-2.5 py-0.5 rounded-full border border-indigo-100">${order.status}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-4 text-center relative pt-2">
+                            ${stepsArr.map((step, idx) => {
+                                const isCurrentOrPast = idx <= currentIndex;
+                                return `
+                                    <div class="space-y-1 relative z-10 flex flex-col items-center">
+                                        <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border transition ${isCurrentOrPast ? 'bg-emerald-500 border-emerald-600 text-white shadow' : 'bg-gray-100 border-gray-300 text-gray-400'}">
+                                            ${idx + 1}
+                                        </div>
+                                        <span class="text-[10px] font-black tracking-tight ${isCurrentOrPast ? 'text-slate-900' : 'text-slate-400'}">${step}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${order.status === "Delivered" ? `
+                            <div class="pt-2 border-t flex justify-end">
+                                <button id="btnFeedbackTrigger-${order.id}" class="bg-amber-500 hover:bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition flex items-center gap-1"><i class="fa-solid fa-star"></i> Review & Rate Experience</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            globalOrdersLedger.forEach(order => {
+                if(order.status === "Delivered") {
+                    document.getElementById(`btnFeedbackTrigger-${order.id}`).addEventListener('click', () => triggerOpenReviewInterface(order.id, order.items?.[0]?.id || 'mock-0'));
+                }
+            });
+        }
+
+        window.triggerOpenReviewInterface = function(orderFirestoreId, productTargetId) {
+            document.getElementById('reviewTargetOrderId').value = orderFirestoreId;
+            document.getElementById('reviewTargetProductId').value = productTargetId;
+            document.getElementById('reviewModal').classList.remove('hidden');
+        }
+
+        window.commitFeedbackDatabase = async function(e) {
+            e.preventDefault();
+            const pIdRef = document.getElementById('reviewTargetProductId').value;
+            const scoreAllocated = parseInt(document.getElementById('reviewRatingScore').value);
+            const commentaryTxt = document.getElementById('reviewCommentary').value;
+
+            const payloadReviewBlock = {
+                productId: pIdRef,
+                rating: scoreAllocated,
+                comment: commentaryTxt,
+                timestamp: new Date().toLocaleDateString()
+            };
+
+            try {
+                await addDoc(collection(db, "reviews"), payloadReviewBlock);
+                document.getElementById('reviewForm').reset();
+                document.getElementById('reviewModal').classList.add('hidden');
+                alert('Feedback submitted successfully to cloud storage!');
+            } catch(err) {
+                alert('Error saving review: ' + err.message);
+            }
+        }
+
+        window.resetAllFilters = function() {
+            document.getElementById('globalSearch').value = "";
+            document.getElementById('filterCategory').value = "all";
+            document.getElementById('filterPrice').value = 600;
+            document.getElementById('priceLabel').innerText = "$600";
+            document.getElementById('filterDistance').value = 30;
+            document.getElementById('distanceLabel').innerText = "30 km";
+            document.getElementById('filterRating').value = "0";
+            evaluateFilteringCatalog();
+        }
+    </script>
+</body>
+</html>
